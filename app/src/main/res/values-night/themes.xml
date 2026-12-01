@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Night Theme - same as day since our app is already dark-themed -->
     <style name="Theme.ScanPay" parent="Theme.Material3.Dark.NoActionBar">
         <!-- Primary brand color -->
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimary">@color/payment_action</item>
+        <item name="colorOnPrimary">@color/payment_on_action</item>
         <item name="colorPrimaryContainer">@color/colorPrimaryDark</item>
         <item name="colorOnPrimaryContainer">@color/white</item>
 
@@ -18,14 +17,14 @@
 
         <!-- Background and surface -->
         <item name="android:windowBackground">@color/backgroundColor</item>
-        <item name="colorSurface">@color/cardBackground</item>
-        <item name="colorOnSurface">@color/textPrimary</item>
-        <item name="colorSurfaceVariant">@color/cardBackgroundLight</item>
-        <item name="colorOnSurfaceVariant">@color/textSecondary</item>
+        <item name="colorSurface">@color/ui_surface_lowest</item>
+        <item name="colorOnSurface">@color/ui_on_surface</item>
+        <item name="colorSurfaceVariant">@color/ui_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/ui_on_surface_variant</item>
 
         <!-- Status bar and navigation bar -->
-        <item name="android:statusBarColor">@color/colorPrimaryDark</item>
-        <item name="android:navigationBarColor">@color/navBackground</item>
+        <item name="android:statusBarColor">@color/ui_surface</item>
+        <item name="android:navigationBarColor">@color/ui_surface</item>
     </style>
 
     <style name="Theme.ScanPay.Scanner" parent="Theme.Material3.DayNight.NoActionBar">

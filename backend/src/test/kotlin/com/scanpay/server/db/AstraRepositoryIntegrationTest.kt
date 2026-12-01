@@ -4,7 +4,7 @@ import com.scanpay.server.analytics.AnalyticsEngine
 import com.scanpay.server.models.*
 import com.scanpay.server.qr.*
 import com.scanpay.server.repository.*
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.*
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
@@ -34,19 +34,27 @@ class AstraRepositoryIntegrationTest {
             assertEquals(qr.id, QRRepository.findByVendorId(vendor.id).single().id)
             val pending = TransactionRepository.attachCheckout(tx, "verification-$suffix")
             assertEquals(tx.id, TransactionRepository.findByCheckoutRequestId("verification-$suffix")?.id)
-            assertTrue(TransactionRepository.complete(pending, "success", "TEST-$suffix"))
+            val confirmations = coroutineScope {
+                (1..2).map { async { TransactionRepository.complete(pending, "success", "TEST-$suffix") } }.awaitAll()
+            }
+            assertEquals(1, confirmations.count { it }, "Only one concurrent confirmation may change the payment state")
             assertFalse(TransactionRepository.complete(pending, "success", "DUPLICATE"))
             assertEquals("TEST-$suffix", TransactionRepository.findById(tx.id)?.mpesa_receipt)
             assertEquals(50.0, AnalyticsEngine.getUserAnalytics(user.id, 7).total_amount)
             assertEquals(50.0, AnalyticsEngine.getMerchantAnalytics(vendor.id, 7).total_amount)
-            // A fresh native session must retrieve the same confirmed state.
+            // Subsequent reads must retrieve the same remotely confirmed state.
             AstraCassandraClient.close()
             AstraCassandraClient.connect(migrate = false)
             assertEquals("success", TransactionRepository.findById(tx.id)?.status)
         } finally {
             try {
                 val cleanup = listOf("transactions" to tx.id, "qr_codes" to qr.id, "users" to user.id, "vendors" to vendor.id)
-                    .map { (table, id) -> runCatching { AstraCassandraClient.deleteOne(table, id) } }
+                    .map { (table, id) -> runCatching {
+                        AstraCassandraClient.deleteOne(table, id)
+                        check(AstraCassandraClient.findOne(table, kotlinx.serialization.json.buildJsonObject {
+                            put("id", kotlinx.serialization.json.JsonPrimitive(id))
+                        }) == null) { "Verification fixture cleanup failed" }
+                    } }
                 cleanup.forEach { it.getOrThrow() }
             } finally { AstraCassandraClient.close() }
         }

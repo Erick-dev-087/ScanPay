@@ -61,7 +61,7 @@
     <string name="hint_business_name">Business Name</string>
     <string name="hint_business_short_code">Business Short Code</string>
     <string name="hint_merchant_id">Merchant ID</string>
-    <string name="hint_mcc">Merchant Category Code (MCC)</string>
+    <string name="hint_mcc">Business category</string>
     <string name="hint_store_label">Store Label (Location)</string>
     <string name="hint_amount">Enter Amount</string>
 
@@ -106,12 +106,12 @@
     <string name="validating_qr_code">Validating QR code...</string>
     <string name="invalid_qr_code">Invalid QR Code</string>
     <string name="camera_permission_required">Camera permission is required to scan QR codes</string>
-    <string name="scan_instruction">Align QR code within the frame to pay instantly</string>
+    <string name="scan_instruction">Scan a merchant’s ScanPay QR.</string>
     <string name="scan_flashlight">Flashlight</string>
-    <string name="scan_upload">Upload</string>
-    <string name="scan_enter_code">Enter Code Manually</string>
-    <string name="scan_trust_copy">Trusted by 2M+ users for secure transactions</string>
-    <string name="scan_recent_scans">Recent Scans</string>
+    <string name="scan_flashlight_on">On</string>
+    <string name="scan_flashlight_off">Off</string>
+    <string name="scan_upload">Upload QR image</string>
+    <string name="scan_unsupported">This QR couldn’t be verified. Use a payment QR created in ScanPay.</string>
     <string name="cd_toggle_theme">Toggle light mode</string>
     <string name="cd_help">Help</string>
     <string name="available_balance">Available Balance</string>

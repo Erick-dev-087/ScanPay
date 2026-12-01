@@ -15,7 +15,7 @@ android {
         versionName = "2.0-kotlin"
 
         buildConfigField("long", "SESSION_IDLE_TIMEOUT_MS", "120000L")
-        val apiUrl = providers.gradleProperty("SCANPAY_API_URL").orElse("http://10.0.2.2:5000/api/").get()
+        val apiUrl = providers.gradleProperty("SCANPAY_API_URL").orElse("https://scanpay-kyei.onrender.com/api/").get()
         require(apiUrl.endsWith("/api/")) { "SCANPAY_API_URL must end with /api/" }
         buildConfigField("String", "BASE_URL", "\"${apiUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         manifestPlaceholders["allowCleartext"] = "false"

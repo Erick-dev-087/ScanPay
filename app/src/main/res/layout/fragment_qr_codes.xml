@@ -99,7 +99,7 @@
                         android:textAllCaps="false"
                         android:textColor="#E6ECEA"
                         app:cornerRadius="14dp"
-                        app:icon="@drawable/ic_more"
+                        app:icon="@drawable/ic_download"
                         app:iconTint="#D3D9D6" />
 
                     <com.google.android.material.button.MaterialButton
@@ -113,7 +113,7 @@
                         android:textAllCaps="false"
                         android:textColor="#003717"
                         app:cornerRadius="14dp"
-                        app:icon="@drawable/ic_qr_code"
+                        app:icon="@drawable/ic_share"
                         app:iconTint="#003717" />
                 </LinearLayout>
             </LinearLayout>

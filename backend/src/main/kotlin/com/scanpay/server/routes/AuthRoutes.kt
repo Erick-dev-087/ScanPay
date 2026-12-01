@@ -1,6 +1,7 @@
 package com.scanpay.server.routes
 
 import com.scanpay.server.db.AstraCassandraClient
+import com.scanpay.server.db.DatabaseUnavailable
 import com.scanpay.server.models.*
 import com.scanpay.server.qr.EmvcoGenerator
 import com.scanpay.server.repository.*
@@ -31,7 +32,12 @@ fun Route.authRoutes() {
             val user = User(name = req.name.trim(), email = req.email.trim().lowercase(), phone_number = phone,
                 password_hash = PasswordHasher.hashPassword(req.password))
             claim(user.email, "customer", user.id)
-            UserRepository.save(user)
+            try {
+                if (!UserRepository.save(user)) throw DatabaseUnavailable()
+            } catch (error: Exception) {
+                AstraCassandraClient.releaseEmailClaim(user.email, user.id)
+                throw error
+            }
             call.respond(HttpStatusCode.Created, AuthResponse(JwtService.generateToken(user.id, "customer", user.email),
                 "customer", user = user.summary(), message = "Account created"))
         }
@@ -49,7 +55,12 @@ fun Route.authRoutes() {
                 email = req.email.trim().lowercase(), phone = phone, password_hash = PasswordHasher.hashPassword(req.password),
                 store_label = req.store_label, mcc = req.mcc)
             claim(vendor.email, "vendor", vendor.id)
-            VendorRepository.save(vendor)
+            try {
+                if (!VendorRepository.save(vendor)) throw DatabaseUnavailable()
+            } catch (error: Exception) {
+                AstraCassandraClient.releaseEmailClaim(vendor.email, vendor.id)
+                throw error
+            }
             // Explicit QR generation happens on the merchant screen, including the bill reference.
             call.respond(HttpStatusCode.Created, VendorAuthResponse(JwtService.generateToken(vendor.id, "vendor", vendor.email), vendor = vendor.summary()))
         }

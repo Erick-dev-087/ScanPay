@@ -42,11 +42,13 @@
         <activity
             android:name=".ui.auth.LoginActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.ScanPay" />
 
         <activity
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.ScanPay" />
 
         <activity
@@ -87,12 +89,13 @@
         <activity
             android:name=".ui.scanner.QRScannerActivity"
             android:exported="false"
-            android:theme="@style/Theme.ScanPay.Scanner" />
+            android:theme="@style/Theme.ScanPay" />
 
         <!-- Payment Flow Activities -->
         <activity
             android:name=".ui.payment.PaymentConfirmationActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.ScanPay" />
 
         <activity

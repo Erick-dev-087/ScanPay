@@ -3,6 +3,7 @@ package com.scanpay.app.data.api
 import com.scanpay.app.utils.SessionManager
 import okhttp3.Interceptor
 import okhttp3.Response
+import java.util.concurrent.TimeUnit
 
 class AuthInterceptor(private val sessionManager: SessionManager) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -12,7 +13,8 @@ class AuthInterceptor(private val sessionManager: SessionManager) : Interceptor 
             val newRequest = original.newBuilder()
                 .removeHeader("No-Authentication")
                 .build()
-            return chain.proceed(newRequest)
+            // Give registration/login time to reach a sleeping hosted backend.
+            return chain.withReadTimeout(90, TimeUnit.SECONDS).proceed(newRequest)
         }
 
         val token = sessionManager.getAuthToken()

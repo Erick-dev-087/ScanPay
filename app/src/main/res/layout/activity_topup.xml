@@ -34,7 +34,7 @@
                     android:layout_height="32dp"
                     android:contentDescription="@string/cd_back_button"
                     android:src="@drawable/ic_back"
-                    app:tint="@color/ui_primary" />
+                    app:tint="@color/ui_on_surface" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -58,7 +58,7 @@
                     android:contentDescription="@string/cd_toggle_theme"
                     android:padding="8dp"
                     android:src="@drawable/ic_light_mode"
-                    app:tint="@color/ui_primary" />
+                    app:tint="@color/ui_on_surface" />
 
             </LinearLayout>
 
@@ -122,7 +122,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/hint_phone"
                                 android:src="@drawable/ic_phone"
-                                app:tint="@color/ui_primary" />
+                                app:tint="@color/ui_secondary" />
 
                         </FrameLayout>
 
@@ -300,7 +300,8 @@
                         android:layout_width="28dp"
                         android:layout_height="28dp"
                         android:contentDescription="@string/security"
-                        android:src="@drawable/ic_shield_check" />
+                        android:src="@drawable/ic_shield_check"
+                        app:tint="@color/ui_tertiary" />
 
                     <TextView
                         android:layout_width="0dp"

@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.scanpay.app.ScanPayApplication
 import com.scanpay.app.data.api.ApiClient
 import com.scanpay.app.data.request.LoginRequest
@@ -14,6 +15,7 @@ import com.scanpay.app.ui.main.MainActivity
 import com.scanpay.app.ui.merchant.MerchantMainActivity
 import com.scanpay.app.utils.Constants
 import com.scanpay.app.utils.ValidationUtils
+import com.scanpay.app.utils.applyScreenInsets
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -26,6 +28,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyScreenInsets(binding.root)
 
         binding.btnLogin.setOnClickListener {
             performLogin()
@@ -43,6 +46,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun performLogin() {
+        binding.tvLoginStatus.isVisible = false
         val email = binding.etEmail.text?.toString()?.trim().orEmpty()
         val password = binding.etPassword.text?.toString().orEmpty()
 
@@ -110,16 +114,23 @@ class LoginActivity : AppCompatActivity() {
                     startActivity(intent)
                     finish()
                 } else {
-                    val errorMsg = response.errorBody()?.string() ?: "Invalid credentials"
-                    Toast.makeText(this@LoginActivity, "Login failed: $errorMsg", Toast.LENGTH_LONG).show()
+                    showError(when (response.code()) {
+                        400, 401, 403 -> "Check your email and password, then try again."
+                        else -> "Sign-in is unavailable right now. Try again in a moment."
+                    })
                 }
             }
 
             override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
                 setLoading(false)
-                Toast.makeText(this@LoginActivity, "Connection error: ${t.message}", Toast.LENGTH_LONG).show()
+                showError("Couldn’t connect to ScanPay. Check your connection and try again.")
             }
         })
+    }
+
+    private fun showError(message: String) {
+        binding.tvLoginStatus.text = message
+        binding.tvLoginStatus.isVisible = true
     }
 
     private fun setLoading(loading: Boolean) {

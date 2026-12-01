@@ -50,14 +50,21 @@ class DarajaClient(private val http: OkHttpClient, private val baseUrl: String, 
             http.newCall(req).execute().use {
                 val root = Json.parseToJsonElement(it.body!!.string()).jsonObject
                 val checkout = root["CheckoutRequestID"]?.jsonPrimitive?.contentOrNull
-                if (it.isSuccessful && root["ResponseCode"]?.jsonPrimitive?.content == "0" && !checkout.isNullOrBlank())
+                val responseCode = root["ResponseCode"]?.jsonPrimitive?.contentOrNull
+                if (it.isSuccessful && responseCode == "0" && !checkout.isNullOrBlank())
                     StkPushResult(true, checkout, "Enter your M-Pesa PIN in the prompt on your phone")
-                else StkPushResult(false, message = "M-Pesa rejected the payment request")
+                else if ((it.isSuccessful && responseCode != null && responseCode != "0") ||
+                    (it.code in 400..499 && it.code !in listOf(408, 429) && root["errorCode"] != null))
+                    StkPushResult(false, message = "M-Pesa rejected the payment request")
+                else uncertainAcceptance()
             }
         } catch (_: Exception) {
-            StkPushResult(false, message = "M-Pesa did not confirm acceptance. Check your M-Pesa messages before trying again.", uncertain = true)
+            uncertainAcceptance()
         }
     }
+
+    private fun uncertainAcceptance() =
+        StkPushResult(false, message = "M-Pesa did not confirm acceptance. Check your M-Pesa messages before trying again.", uncertain = true)
 }
 object DarajaService {
     private val http = OkHttpClient.Builder().callTimeout(Duration.ofSeconds(25)).retryOnConnectionFailure(false).build()

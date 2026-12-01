@@ -132,19 +132,14 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_login"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
+                    style="@style/Widget.ScanPay.Primary"
                     android:layout_marginTop="18dp"
-                    android:background="@drawable/bg_dashboard_primary_button"
-                    android:text="@string/login"
-                    android:textAllCaps="true"
-                    android:textColor="@color/ui_on_primary"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.08"
-                    app:icon="@drawable/ic_qr_code"
-                    app:iconTint="@color/ui_on_primary"
-                    app:iconPadding="8dp" />
+                    android:text="@string/login" />
+
+                <TextView android:id="@+id/tv_login_status" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                    android:accessibilityLiveRegion="polite" android:textColor="@color/ui_on_surface"
+                    android:visibility="gone" />
 
                 <ProgressBar
                     android:id="@+id/progress_bar"

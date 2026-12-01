@@ -38,5 +38,9 @@
     <color name="ui_primary_container">#00FC40</color>
     <color name="ui_on_primary">#006413</color>
     <color name="ui_secondary">#89FAAA</color>
+    <color name="payment_action">#A7EFC0</color>
+    <color name="payment_on_action">#103D26</color>
+    <color name="payment_action_disabled">#30463A</color>
+    <color name="payment_on_action_disabled">#D1E2D6</color>
     <color name="ui_tertiary">#8AF2FF</color>
 </resources>

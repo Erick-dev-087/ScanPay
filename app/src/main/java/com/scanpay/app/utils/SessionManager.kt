@@ -4,6 +4,20 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.google.gson.Gson
+
+data class PaymentAttempt(
+    val key: String,
+    val qrId: Long,
+    val amount: Double,
+    val phone: String,
+    val merchant: String,
+    val shortcode: String,
+    val shortcodeType: String,
+    val reference: String?,
+    val fixedAmount: Boolean,
+    val transactionId: Long? = null
+)
 
 class SessionManager(context: Context) {
 
@@ -72,8 +86,32 @@ class SessionManager(context: Context) {
     val businessShortcode: String?
         get() = prefs.getString(KEY_SHORTCODE, null)
 
+    private val gson = Gson()
+    private fun paymentPrefix(owner: Long) = "payment_attempt_${owner}_"
+    private fun paymentKey(owner: Long, qrId: Long) = paymentPrefix(owner) + qrId
+
+    fun pendingPayment(owner: Long, qrId: Long): PaymentAttempt? =
+        prefs.getString(paymentKey(owner, qrId), null)?.let { gson.fromJson(it, PaymentAttempt::class.java) }
+
+    fun pendingPayments(owner: Long = userId): List<PaymentAttempt> =
+        prefs.all.asSequence()
+            .filter { it.key.startsWith(paymentPrefix(owner)) }
+            .mapNotNull { (_, value) -> (value as? String)?.let { gson.fromJson(it, PaymentAttempt::class.java) } }
+            .toList()
+
+    fun savePayment(owner: Long, attempt: PaymentAttempt): Boolean =
+        prefs.edit().putString(paymentKey(owner, attempt.qrId), gson.toJson(attempt)).commit()
+
+    fun clearPayment(owner: Long, attempt: PaymentAttempt) {
+        if (pendingPayment(owner, attempt.qrId)?.key == attempt.key) {
+            prefs.edit().remove(paymentKey(owner, attempt.qrId)).apply()
+        }
+    }
+
     fun clearSession() {
-        prefs.edit().clear().apply()
+        prefs.edit().remove(KEY_TOKEN).remove(KEY_USER_ID).remove(KEY_USER_NAME)
+            .remove(KEY_USER_EMAIL).remove(KEY_USER_PHONE).remove(KEY_USER_TYPE)
+            .remove(KEY_SHORTCODE).apply()
     }
 
     companion object {

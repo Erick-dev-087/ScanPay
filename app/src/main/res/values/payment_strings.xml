@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payment_recipient">Paying to</string>
+    <string name="payment_merchant">Merchant</string>
+    <string name="payment_till_number">Till number %1$s</string>
+    <string name="payment_paybill_number">Paybill number %1$s</string>
+    <string name="payment_paybill_account">Paybill account %1$s</string>
+    <string name="payment_reference">Reference %1$s</string>
+    <string name="payment_prompt_number">M-Pesa prompt number\n%1$s</string>
+    <string name="payment_amount_label">Amount in KES</string>
+    <string name="payment_fixed_amount">Fixed bill amount</string>
+    <string name="payment_amount_error">Enter a whole KES amount from 1 to 500,000.</string>
+    <string name="payment_pay">Pay with M-Pesa</string>
+    <string name="payment_pay_amount">Pay %1$s with M-Pesa</string>
+    <string name="payment_sending">Requesting prompt…</string>
+    <string name="payment_check_status">Check payment status</string>
+    <string name="payment_try_again">Try again</string>
+    <string name="payment_send_original">Send original payment request</string>
+    <string name="payment_view_receipt">View receipt</string>
+    <string name="payment_ready_help">Review the recipient and amount. Enter your PIN only in the M-Pesa prompt.</string>
+    <string name="payment_sending_help">Keep your phone nearby for the M-Pesa prompt.</string>
+    <string name="payment_waiting_help">Enter your PIN in the M-Pesa prompt on your phone. You can also check this payment from History.</string>
+    <string name="payment_mock_waiting">This is a test payment. A real M-Pesa prompt will not be sent.</string>
+    <string name="payment_checking_help">ScanPay is looking up the original payment attempt.</string>
+    <string name="payment_unavailable_help">An M-Pesa request couldn’t be sent. Ask the merchant about available payment options.</string>
+    <string name="payment_uncertain_help">Check your M-Pesa messages before paying again. You can return to this attempt from History.</string>
+    <string name="payment_not_recorded_help">ScanPay couldn’t find the original request. If you haven’t received an M-Pesa prompt or receipt, you can send that same request again.</string>
+    <string name="payment_failed_help">M-Pesa didn’t complete the payment.</string>
+    <string name="payment_cancelled_help">The M-Pesa payment was cancelled.</string>
+    <string name="payment_paid_help">M-Pesa confirmed the payment. Open the receipt for your records.</string>
+    <string name="payment_mock_paid">The test payment was confirmed.</string>
+    <string name="payment_test">Test payment</string>
+</resources>

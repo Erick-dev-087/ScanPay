@@ -48,7 +48,8 @@
                     android:layout_height="56dp"
                     android:src="@drawable/ic_person"
                     android:padding="12dp"
-                    android:background="@drawable/bg_dashboard_avatar"/>
+                    android:background="@drawable/bg_dashboard_avatar"
+                    app:tint="@color/ui_on_surface" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -113,7 +114,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/ic_person"
-                        app:tint="@color/ui_primary"/>
+                        app:tint="@color/ui_secondary"/>
 
                     <TextView
                         android:layout_width="0dp"
@@ -144,7 +145,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/ic_settings"
-                        app:tint="@color/ui_primary"/>
+                        app:tint="@color/ui_secondary"/>
 
                     <TextView
                         android:layout_width="0dp"
@@ -175,7 +176,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/ic_help"
-                        app:tint="@color/ui_primary"/>
+                        app:tint="@color/ui_secondary"/>
 
                     <TextView
                         android:layout_width="0dp"

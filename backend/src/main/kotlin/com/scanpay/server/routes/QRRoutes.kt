@@ -44,7 +44,8 @@ fun Route.qrRoutes() {
                 val vendor = VendorRepository.findById(qr.vendor_id)?.takeIf { it.is_active }
                     ?: throw ApiProblem(HttpStatusCode.NotFound, "Merchant is inactive")
                 call.respond(QRScanResponse(vendor = vendor.summary(), qr_code = qr.details(), amount = parsed.amount,
-                    is_dynamic = parsed.isDynamic, shortcode_type = vendor.shortcode_type))
+                    is_dynamic = parsed.isDynamic, shortcode_type = vendor.shortcode_type,
+                    account_reference = vendor.paymentReference(qr, parsed.reference)))
             }
         }
     }

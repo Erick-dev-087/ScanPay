@@ -30,7 +30,12 @@ fun main() {
 fun Application.module() {
     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true; encodeDefaults = true }) }
     install(StatusPages) {
-        exception<ApiProblem> { call, cause -> call.respond(cause.status, mapOf("error" to cause.message)) }
+        exception<ApiProblem> { call, cause ->
+            call.respond(cause.status, buildMap {
+                put("error", cause.message)
+                cause.code?.let { put("code", it) }
+            })
+        }
         exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid request body")) }
         exception<SerializationException> { call, _ -> call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Invalid JSON")) }
         exception<IllegalArgumentException> { call, cause -> call.respond(HttpStatusCode.BadRequest, mapOf("error" to (cause.message ?: "Invalid request"))) }
@@ -57,7 +62,7 @@ fun Application.module() {
     routing {
         get("/api/health") {
             if (!AstraCassandraClient.ping()) throw DatabaseUnavailable()
-            call.respond(buildJsonObject { put("status", "healthy"); put("database", "Astra Cassandra"); put("payment_mode", AppConfig.paymentMode) })
+            call.respond(buildJsonObject { put("status", "healthy"); put("database", "Astra Data API"); put("payment_mode", AppConfig.paymentMode) })
         }
         get("/api/config") { call.respond(AppConfigResponse()) }
         authRoutes(); qrRoutes(); paymentRoutes(); userRoutes(); merchantRoutes(); topUpRoutes()

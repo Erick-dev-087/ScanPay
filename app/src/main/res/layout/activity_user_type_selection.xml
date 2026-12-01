@@ -60,7 +60,8 @@
                 android:layout_height="48dp"
                 android:src="@drawable/ic_person"
                 android:padding="8dp"
-                android:background="@drawable/bg_transaction_icon"/>
+                android:background="@drawable/bg_dashboard_icon_button"
+                app:tint="@color/ui_secondary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -91,7 +92,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_arrow_right"
-                app:tint="@color/ui_primary"/>
+                app:tint="@color/ui_secondary"/>
 
         </LinearLayout>
 
@@ -122,7 +123,8 @@
                 android:layout_height="48dp"
                 android:src="@drawable/ic_store"
                 android:padding="8dp"
-                android:background="@drawable/bg_transaction_icon_blue"/>
+                android:background="@drawable/bg_dashboard_icon_button"
+                app:tint="@color/ui_tertiary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -153,7 +155,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_arrow_right"
-                app:tint="@color/ui_primary"/>
+                app:tint="@color/ui_secondary"/>
 
         </LinearLayout>
 

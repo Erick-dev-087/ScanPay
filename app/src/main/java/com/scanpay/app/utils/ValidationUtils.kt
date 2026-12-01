@@ -13,7 +13,7 @@ object ValidationUtils {
 
     fun isValidPhone(phone: String?): Boolean {
         if (phone.isNullOrBlank()) return false
-        val digits = phone.filter { it.isDigit() }
+        if (!phone.matches(Regex("[+0-9\\s()-]+"))) return false
         return normalizePhone(phone).matches(Regex("254[17][0-9]{8}"))
     }
 

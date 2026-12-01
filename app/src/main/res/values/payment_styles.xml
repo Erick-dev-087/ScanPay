@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.ScanPay.Primary" parent="Widget.Material3.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/payment_action_label</item>
+        <item name="android:textSize">16sp</item>
+        <item name="backgroundTint">@color/payment_action_color</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+    <style name="Widget.ScanPay.Back" parent="Widget.AppCompat.ImageButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:contentDescription">@string/cd_back_button</item>
+        <item name="srcCompat">@drawable/ic_back</item>
+        <item name="tint">@color/ui_on_surface</item>
+    </style>
+    <style name="Widget.ScanPay.Input" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:textColorHint">@color/ui_on_surface_variant</item>
+        <item name="hintTextColor">@color/ui_on_surface_variant</item>
+    </style>
+</resources>

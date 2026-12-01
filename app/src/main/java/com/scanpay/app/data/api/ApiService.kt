@@ -50,6 +50,9 @@ interface ApiService {
     @GET("payment/{transaction_id}/status")
     fun checkPaymentStatus(@Path("transaction_id") transactionId: Long): Call<PaymentStatusResponse>
 
+    @GET("payment/attempt/{key}")
+    fun checkPaymentAttempt(@Path("key") key: String): Call<PaymentStatusResponse>
+
     // User Operations
     @GET("user/profile")
     fun getUserProfile(): Call<AuthResponse>

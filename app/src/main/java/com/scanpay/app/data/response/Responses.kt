@@ -16,7 +16,7 @@ data class AuthResponse(
 data class VendorAuthResponse(
     @SerializedName("access_token") val accessToken: String? = null,
     @SerializedName("user_type") val userType: String = "vendor",
-    val vendor: Vendor,
+    val vendor: Vendor? = null,
     val message: String? = null
 )
 
@@ -28,7 +28,8 @@ data class QRScanResponse(
     val amount: Double? = null,
     @SerializedName("is_dynamic") val isDynamic: Boolean = false,
     @SerializedName("shortcode_type") val shortcodeType: String = "TILL",
-    val error: String? = null
+    val error: String? = null,
+    @SerializedName("account_reference") val accountReference: String? = null
 )
 
 data class GenerateQRResponse(
@@ -60,7 +61,11 @@ data class PaymentStatusResponse(
     @SerializedName("transaction_id") val transactionId: Long,
     @SerializedName("mpesa_receipt") val mpesaReceipt: String? = null,
     val amount: Double,
-    val message: String
+    val message: String,
+    @SerializedName("merchant_name") val merchantName: String? = null,
+    @SerializedName("account_reference") val accountReference: String? = null,
+    @SerializedName("completed_at") val completedAt: String? = null,
+    @SerializedName("test_payment") val testPayment: Boolean = false
 )
 
 data class DailyAnalytics(

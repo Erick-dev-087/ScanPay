@@ -123,6 +123,10 @@
     <color name="ui_primary_container">#9CFF93</color>
     <color name="ui_on_primary">#002104</color>
     <color name="ui_secondary">#006D38</color>
+    <color name="payment_action">#006D38</color>
+    <color name="payment_on_action">#FFFFFF</color>
+    <color name="payment_action_disabled">#DCE5DE</color>
+    <color name="payment_on_action_disabled">#444E48</color>
     <color name="ui_tertiary">#006874</color>
 </resources>
 

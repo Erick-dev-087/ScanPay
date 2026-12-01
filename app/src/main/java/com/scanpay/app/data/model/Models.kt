@@ -20,7 +20,9 @@ data class Vendor(
     val phone: String,
     @SerializedName("store_label") val storeLabel: String? = null,
     val mcc: String? = "5411",
-    @SerializedName("is_active") val isActive: Boolean = true
+    @SerializedName("is_active") val isActive: Boolean = true,
+    @SerializedName("payment_available") val paymentAvailable: Boolean? = null,
+    @SerializedName("test_payment") val testPayment: Boolean? = null
 ) {
     fun getDisplayName(): String = businessName?.takeIf { it.isNotBlank() } ?: name
 }
@@ -32,7 +34,8 @@ data class QRCode(
     @SerializedName("qr_type") val qrType: String = "STATIC",
     val status: String = "active",
     @SerializedName("reference_number") val referenceNumber: String? = null,
-    @SerializedName("created_at") val createdAt: String
+    @SerializedName("created_at") val createdAt: String,
+    val amount: Double? = null
 )
 
 data class Transaction(

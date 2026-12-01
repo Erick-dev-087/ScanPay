@@ -1,20 +1,30 @@
 package com.scanpay.server.routes
 
 import com.scanpay.server.models.*
+import com.scanpay.server.config.AppConfig
+import com.scanpay.server.payment.DarajaService
+import com.scanpay.server.qr.QRValidator
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 
-class ApiProblem(val status: HttpStatusCode, override val message: String) : RuntimeException(message)
+class ApiProblem(val status: HttpStatusCode, override val message: String, val code: String? = null) : RuntimeException(message)
 fun ApplicationCall.requireRole(role: String): Long {
     val jwt = principal<JWTPrincipal>() ?: throw ApiProblem(HttpStatusCode.Unauthorized, "Please sign in")
     if (jwt.payload.getClaim("user_type").asString() != role) throw ApiProblem(HttpStatusCode.Forbidden, "This account cannot access this feature")
     return jwt.payload.subject.toLongOrNull() ?: throw ApiProblem(HttpStatusCode.Unauthorized, "Invalid account")
 }
-fun Vendor.summary() = VendorSummary(id, name, business_name, business_shortcode, shortcode_type, email, phone, store_label, mcc, is_active)
+fun Vendor.summary() = VendorSummary(id, name, business_name, business_shortcode, shortcode_type, email,
+    phone, store_label, mcc, is_active,
+    payment_available = is_active && DarajaService.configurationError(business_shortcode) == null,
+    test_payment = AppConfig.paymentMode == "mock")
 fun User.summary() = UserSummary(id, name, email, phone_number, is_active)
-fun QRCode.details() = QRCodeDetails(id, vendor_id, payload_data, qr_type, status, reference_number, created_at)
+fun QRCode.details() = QRCodeDetails(id, vendor_id, payload_data, qr_type, status, reference_number, created_at,
+    amount = if (qr_type == "DYNAMIC") QRValidator.parseAndValidate(payload_data).amount else null)
+
+fun Vendor.paymentReference(qr: QRCode, encodedReference: String?): String? =
+    qr.reference_number ?: encodedReference ?: paybill_account_number
 fun Transaction.response(customer: Boolean = false) = TransactionResponse(
     id, amount, currency, if (customer) "outgoing" else "incoming", status, phone, account_reference, checkout_request_id,
     mpesa_receipt, initiated_at, completed_at, merchant_name, customer_name, transaction_id = id)

@@ -53,7 +53,9 @@ data class VendorSummary(
     val phone: String,
     val store_label: String? = null,
     val mcc: String? = "5411",
-    val is_active: Boolean = true
+    val is_active: Boolean = true,
+    val payment_available: Boolean? = null,
+    val test_payment: Boolean? = null
 )
 
 @Serializable
@@ -89,7 +91,8 @@ data class QRCodeDetails(
     val qr_type: String,
     val status: String,
     val reference_number: String? = null,
-    val created_at: String
+    val created_at: String,
+    val amount: Double? = null
 )
 
 @Serializable
@@ -113,7 +116,8 @@ data class QRScanResponse(
     val amount: Double? = null,
     val is_dynamic: Boolean = false,
     val shortcode_type: String = "TILL",
-    val error: String? = null
+    val error: String? = null,
+    val account_reference: String? = null
 )
 
 @Serializable
@@ -148,7 +152,11 @@ data class PaymentStatusResponse(
     val transaction_id: Long,
     val mpesa_receipt: String? = null,
     val amount: Double,
-    val message: String
+    val message: String,
+    val merchant_name: String? = null,
+    val account_reference: String? = null,
+    val completed_at: String? = null,
+    val test_payment: Boolean = false
 )
 
 @Serializable

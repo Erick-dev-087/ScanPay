@@ -25,7 +25,8 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:src="@drawable/ic_back"
-                android:contentDescription="@string/cd_back_button"/>
+                android:contentDescription="@string/cd_back_button"
+                app:tint="@color/ui_on_surface" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -103,6 +104,44 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- Payment Method Type (Merchant Only) -->
+                <TextView
+                    android:id="@+id/tv_payment_method_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_medium"
+                    android:visibility="gone"
+                    android:text="@string/label_payment_method"
+                    android:textColor="@color/ui_on_surface"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-medium"/>
+
+                <RadioGroup
+                    android:id="@+id/rg_payment_method"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_small"
+                    android:visibility="gone"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rb_till"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/label_till"
+                        android:textColor="@color/ui_on_surface"/>
+
+                    <RadioButton
+                        android:id="@+id/rb_paybill"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/label_paybill"
+                        android:textColor="@color/ui_on_surface"/>
+
+                </RadioGroup>
+
                 <!-- Business Short Code (Merchant Only) -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/til_short_code"
@@ -123,6 +162,30 @@
                         android:textColor="@color/ui_on_surface"/>
 
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Business Number / Account Number (Merchant - PAYBILL Only) -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_business_number"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_medium"
+                    android:visibility="gone"
+                    style="@style/TextInputStyle"
+                    app:boxBackgroundColor="@color/ui_surface_variant"
+                    app:hintTextColor="@color/ui_on_surface_variant"
+                    app:helperText="Use the account you want customers to pay against.">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_business_number"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/hint_business_number"
+                        android:inputType="text"
+                        android:maxLength="12"
+                        android:textColor="@color/ui_on_surface"/>
+
+                </com.google.android.material.textfield.TextInputLayout>
+
 
                 <!-- Merchant ID (Merchant Only) -->
                 <com.google.android.material.textfield.TextInputLayout
@@ -174,8 +237,8 @@
                     android:layout_marginTop="@dimen/margin_medium"
                     android:visibility="gone"
                     style="@style/TextInputStyle"
-                    app:boxBackgroundColor="@color/inputBackground"
-                    app:hintTextColor="@color/textHint">
+                    app:boxBackgroundColor="@color/ui_surface_variant"
+                    app:hintTextColor="@color/ui_on_surface_variant">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_store_label"
@@ -183,65 +246,6 @@
                         android:layout_height="wrap_content"
                         android:hint="@string/hint_store_label"
                         android:inputType="text"
-                        android:textColor="@color/textPrimary"/>
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <!-- Payment Method Type (Merchant Only) -->
-                <TextView
-                    android:id="@+id/tv_payment_method_label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/margin_medium"
-                    android:visibility="gone"
-                    android:text="@string/label_payment_method"
-                    android:textColor="@color/ui_on_surface"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium"/>
-
-                <RadioGroup
-                    android:id="@+id/rg_payment_method"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/margin_small"
-                    android:visibility="gone"
-                    android:orientation="horizontal">
-
-                    <RadioButton
-                        android:id="@+id/rb_till"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/label_till"
-                        android:textColor="@color/ui_on_surface"/>
-
-                    <RadioButton
-                        android:id="@+id/rb_paybill"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/label_paybill"
-                        android:textColor="@color/ui_on_surface"/>
-
-                </RadioGroup>
-
-                <!-- Business Number / Account Number (Merchant - PAYBILL Only) -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/til_business_number"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/margin_medium"
-                    android:visibility="gone"
-                    style="@style/TextInputStyle"
-                    app:boxBackgroundColor="@color/ui_surface_variant"
-                    app:hintTextColor="@color/ui_on_surface_variant">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/et_business_number"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:hint="@string/hint_business_number"
-                        android:inputType="number"
                         android:textColor="@color/ui_on_surface"/>
 
                 </com.google.android.material.textfield.TextInputLayout>
@@ -253,8 +257,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/margin_medium"
                     style="@style/TextInputStyle"
-                    app:boxBackgroundColor="@color/inputBackground"
-                    app:hintTextColor="@color/textHint">
+                    app:boxBackgroundColor="@color/ui_surface_variant"
+                    app:hintTextColor="@color/ui_on_surface_variant">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/et_email"
@@ -262,7 +266,7 @@
                         android:layout_height="wrap_content"
                         android:hint="@string/hint_email"
                         android:inputType="textEmailAddress"
-                        android:textColor="@color/textPrimary"/>
+                        android:textColor="@color/ui_on_surface"/>
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -335,19 +339,21 @@
                 <!-- Register Button -->
                 <Button
                     android:id="@+id/btn_register"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="@dimen/margin_large"
-                    android:background="@drawable/bg_dashboard_primary_button"
-                    android:text="@string/register"
-                    android:textColor="@color/ui_on_primary"
-                    android:textSize="14sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:textAllCaps="true"
-                    android:letterSpacing="0.08"
-                    android:stateListAnimator="@null"/>
+                    style="@style/Widget.ScanPay.Primary"
+                    android:layout_marginTop="18dp"
+                    android:text="@string/register" />
 
                 <!-- Loading Progress -->
+                <TextView
+                    android:id="@+id/tv_registration_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_medium"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/ui_on_surface"
+                    android:textSize="14sp"
+                    android:visibility="gone"/>
+
                 <ProgressBar
                     android:id="@+id/progress_bar"
                     android:layout_width="wrap_content"

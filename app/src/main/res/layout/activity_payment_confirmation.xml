@@ -1,154 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/ui_surface_lowest"
-    android:padding="24dp">
+    android:background="@color/ui_surface"
+    android:fillViewport="true">
 
-    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="24dp"
+        android:focusableInTouchMode="true">
 
-        <ImageView
-            android:id="@+id/btn_back"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic_back"
-            app:tint="@color/ui_on_surface"
-            android:contentDescription="@string/cd_back_button" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/margin_medium"
-            android:text="@string/confirm_payment"
-            android:textColor="@color/ui_on_surface"
-            android:textSize="20sp"
-            android:fontFamily="sans-serif-medium"/>
-
-    </LinearLayout>
-
-    <!-- Merchant Info Card -->
-    <androidx.cardview.widget.CardView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_xlarge"
-        app:cardBackgroundColor="@color/ui_surface_low"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="0dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/padding_large"
-            android:gravity="center">
-
-            <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:src="@drawable/ic_store"
-                android:padding="16dp"
-                android:background="@drawable/bg_dashboard_avatar"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/btn_back"
+                style="@style/Widget.ScanPay.Back" />
 
             <TextView
-                android:id="@+id/tv_merchant_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_medium"
-                android:text="SuperMart"
-                android:textColor="@color/ui_on_surface"
-                android:textSize="20sp"
-                android:fontFamily="sans-serif-medium"/>
-
-            <TextView
-                android:id="@+id/tv_merchant_code"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Till: 123456"
-                android:textColor="@color/ui_tertiary"
-                android:textSize="14sp"/>
-
+                android:layout_marginStart="8dp"
+                android:text="@string/confirm_payment"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="@color/ui_on_surface" />
         </LinearLayout>
 
-    </androidx.cardview.widget.CardView>
-
-    <!-- Amount Input -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_xlarge"
-        android:text="@string/amount"
-        android:textColor="@color/ui_on_surface"
-        android:textSize="16sp"
-        android:fontFamily="sans-serif-medium"/>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/til_amount"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_small"
-        style="@style/TextInputStyle"
-        app:boxBackgroundColor="@color/ui_surface_variant"
-        app:hintTextColor="@color/ui_on_surface_variant"
-        app:prefixText="KSH"
-        app:prefixTextColor="@color/ui_primary">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_amount"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/hint_amount"
-            android:inputType="numberDecimal"
-            android:textColor="@color/ui_on_surface"
-            android:textSize="24sp"/>
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="@color/ui_surface_lowest"
+            app:strokeColor="@color/ui_outline_variant"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp">
 
-    </com.google.android.material.textfield.TextInputLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="20dp">
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/payment_recipient" android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                    android:textColor="@color/ui_on_surface_variant" />
+                <TextView android:id="@+id/tv_merchant_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:accessibilityHeading="true"
+                    android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" android:textColor="@color/ui_on_surface" />
+                <TextView android:id="@+id/tv_merchant_code" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                    android:textColor="@color/ui_on_surface_variant" />
+                <TextView android:id="@+id/tv_reference" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                    android:textColor="@color/ui_on_surface_variant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-    <TextView
-        android:id="@+id/tv_payment_status"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_medium"
-        android:textColor="@color/ui_on_surface_variant"
-        android:textSize="14sp"
-        android:visibility="gone"/>
+        <TextView android:id="@+id/tv_prompt_number" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+            android:textColor="@color/ui_on_surface" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
+        <LinearLayout android:id="@+id/fixed_amount_group" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:orientation="vertical" android:visibility="gone">
+            <TextView android:id="@+id/tv_amount_label" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/payment_fixed_amount" android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                android:textColor="@color/ui_on_surface_variant" />
+            <TextView android:id="@+id/tv_fixed_amount" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+                android:textColor="@color/ui_on_surface" />
+        </LinearLayout>
 
-    <!-- Pay Button -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_pay_now"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_dashboard_primary_button"
-        android:text="@string/pay_now"
-        android:textColor="@color/ui_on_primary"
-        android:textSize="16sp"
-        android:textAllCaps="true"
-        android:letterSpacing="0.08"
-        android:fontFamily="sans-serif-medium"
-        android:stateListAnimator="@null"/>
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_amount"
+            style="@style/Widget.ScanPay.Input"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:hint="@string/payment_amount_label">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/et_amount"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:imeOptions="actionDone" android:inputType="number" android:maxLength="6"
+                android:textColor="@color/ui_on_surface" android:textSize="20sp" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-    <ProgressBar
-        android:id="@+id/progress_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginTop="@dimen/margin_medium"
-        android:visibility="gone"
-        android:indeterminateTint="@color/ui_primary"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:orientation="vertical" android:accessibilityLiveRegion="polite">
+            <TextView android:id="@+id/tv_status_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:accessibilityHeading="true" android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="@color/ui_on_surface" />
+            <TextView android:id="@+id/tv_payment_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="@color/ui_on_surface_variant" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progress_bar" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:indeterminate="true" android:visibility="gone" />
+        </LinearLayout>
 
-</LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_pay_now"
+            style="@style/Widget.ScanPay.Primary"
+            android:layout_marginTop="16dp" />
+
+    </LinearLayout>
+</ScrollView>
 
 

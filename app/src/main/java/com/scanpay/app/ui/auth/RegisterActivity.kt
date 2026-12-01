@@ -1,11 +1,15 @@
 package com.scanpay.app.ui.auth
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputLayout
+import org.json.JSONObject
 import com.scanpay.app.R
 import com.scanpay.app.ScanPayApplication
 import com.scanpay.app.data.api.ApiClient
@@ -18,6 +22,7 @@ import com.scanpay.app.ui.main.MainActivity
 import com.scanpay.app.ui.merchant.MerchantMainActivity
 import com.scanpay.app.utils.Constants
 import com.scanpay.app.utils.ValidationUtils
+import com.scanpay.app.utils.applyScreenInsets
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -26,11 +31,18 @@ class RegisterActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityRegisterBinding
     private var isMerchantMode = false
+    private val businessCategories = linkedMapOf(
+        "Groceries and supermarkets" to "5411",
+        "Utilities and bills" to "4900",
+        "Restaurants" to "5812",
+        "General retail" to "5999"
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRegisterBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applyScreenInsets(binding.root)
 
         val selectedType = intent.getStringExtra("SELECTED_USER_TYPE") ?: Constants.USER_TYPE_CUSTOMER
         isMerchantMode = selectedType == Constants.USER_TYPE_MERCHANT
@@ -49,9 +61,7 @@ class RegisterActivity : AppCompatActivity() {
             binding.rgPaymentMethod.visibility = View.VISIBLE
             binding.rbTill.isChecked = true
 
-            // Setup MCC options
-            val mccList = arrayOf("5411 - Supermarket/Groceries", "4900 - Utilities/Bills", "5812 - Restaurants", "5999 - General Retail")
-            val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, mccList)
+            val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, businessCategories.keys.toList())
             binding.dropdownMcc.setAdapter(adapter)
             binding.tilMcc.visibility = View.VISIBLE
         } else {
@@ -65,6 +75,7 @@ class RegisterActivity : AppCompatActivity() {
             binding.tilBusinessNumber.visibility = View.GONE
         }
         binding.tilBusinessNumber.hint = "Paybill account number"
+        if (isMerchantMode) binding.tilShortCode.hint = "Till number"
     }
 
     private fun setupListeners() {
@@ -77,14 +88,18 @@ class RegisterActivity : AppCompatActivity() {
         binding.rgPaymentMethod.setOnCheckedChangeListener { _, checkedId ->
             if (checkedId == R.id.rb_paybill) {
                 binding.tilBusinessNumber.visibility = View.VISIBLE
-                binding.tilShortCode.hint = "Paybill Number"
+                binding.tilShortCode.hint = "Paybill number"
             } else {
                 binding.tilBusinessNumber.visibility = View.GONE
-                binding.tilShortCode.hint = "Till Number"
+                binding.tilShortCode.hint = "Till number"
             }
         }
 
         binding.btnRegister.setOnClickListener {
+            listOf(binding.tilName, binding.tilEmail, binding.tilPhone, binding.tilPassword,
+                binding.tilConfirmPassword, binding.tilBusinessName, binding.tilShortCode,
+                binding.tilBusinessNumber).forEach { it.error = null }
+            binding.tvRegistrationStatus.visibility = View.GONE
             if (isMerchantMode) {
                 registerMerchant()
             } else {
@@ -100,11 +115,11 @@ class RegisterActivity : AppCompatActivity() {
         val password = binding.etPassword.text?.toString().orEmpty()
         val confirm = binding.etConfirmPassword.text?.toString().orEmpty()
 
-        if (name.isBlank()) { binding.etName.error = "Name is required"; return }
-        if (!ValidationUtils.isValidEmail(email)) { binding.etEmail.error = "Valid email is required"; return }
-        if (!ValidationUtils.isValidPhone(phone)) { binding.etPhone.error = "Valid Kenyan phone number is required"; return }
-        if (!ValidationUtils.isValidPassword(password)) { binding.etPassword.error = "Password must be 8–72 bytes"; return }
-        if (password != confirm) { binding.etConfirmPassword.error = "Passwords do not match"; return }
+        if (name.isBlank()) { showFieldError(binding.tilName, "Name is required"); return }
+        if (!ValidationUtils.isValidEmail(email)) { showFieldError(binding.tilEmail, "Valid email is required"); return }
+        if (!ValidationUtils.isValidPhone(phone)) { showFieldError(binding.tilPhone, "Valid Kenyan phone number is required"); return }
+        if (!ValidationUtils.isValidPassword(password)) { showFieldError(binding.tilPassword, "Password must have at least 8 characters and at most 72 bytes"); return }
+        if (password != confirm) { showFieldError(binding.tilConfirmPassword, "Passwords do not match"); return }
 
         setLoading(true)
         val normalizedPhone = ValidationUtils.normalizePhone(phone)
@@ -116,8 +131,14 @@ class RegisterActivity : AppCompatActivity() {
                 if (response.isSuccessful && response.body() != null) {
                     val auth = response.body()!!
                     val session = ScanPayApplication.sessionManager
-                    session.saveAuthToken(auth.accessToken ?: "")
-                    auth.user?.let { u ->
+                    val token = auth.accessToken
+                    val user = auth.user
+                    if (token.isNullOrBlank() || user == null || user.id <= 0) {
+                        showStatus("Account response is incomplete. Please sign in or try again.")
+                        return
+                    }
+                    session.saveAuthToken(token)
+                    user.let { u ->
                         session.saveUserSession(u.id, u.name, u.email, u.phoneNumber, Constants.USER_TYPE_CUSTOMER)
                     }
 
@@ -128,14 +149,13 @@ class RegisterActivity : AppCompatActivity() {
                     startActivity(intent)
                     finish()
                 } else {
-                    val err = response.errorBody()?.string() ?: "Registration failed"
-                    Toast.makeText(this@RegisterActivity, "Error: $err", Toast.LENGTH_LONG).show()
+                    showStatus(registrationError(response))
                 }
             }
 
             override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
                 setLoading(false)
-                Toast.makeText(this@RegisterActivity, "Network error: ${t.message}", Toast.LENGTH_LONG).show()
+                showStatus("Cannot reach ScanPay. Check your connection and try again. If an account was created, use Login.")
             }
         })
     }
@@ -152,19 +172,19 @@ class RegisterActivity : AppCompatActivity() {
 
         val isPaybill = binding.rbPaybill.isChecked
         val shortcodeType = if (isPaybill) "PAYBILL" else "TILL"
-        val account = binding.etBusinessNumber.text.toString().trim()
+        val account = binding.etBusinessNumber.text?.toString()?.trim().orEmpty()
         if (isPaybill && (account.isBlank() || account.length > 12)) {
-            binding.etBusinessNumber.error = "Enter the paybill account (1â€“12 characters)"
+            showFieldError(binding.tilBusinessNumber, "Enter the paybill account (1 to 12 characters)")
             return
         }
 
-        if (name.isBlank()) { binding.etName.error = "Contact person name is required"; return }
-        if (bName.isBlank()) { binding.etBusinessName.error = "Business name is required"; return }
-        if (shortcode.isBlank()) { binding.etShortCode.error = "Till or Paybill number is required"; return }
-        if (!ValidationUtils.isValidEmail(email)) { binding.etEmail.error = "Valid email is required"; return }
-        if (!ValidationUtils.isValidPhone(phone)) { binding.etPhone.error = "Valid phone is required"; return }
-        if (!ValidationUtils.isValidPassword(password)) { binding.etPassword.error = "Password must be 8–72 bytes"; return }
-        if (password != confirm) { binding.etConfirmPassword.error = "Passwords do not match"; return }
+        if (name.isBlank()) { showFieldError(binding.tilName, "Contact person name is required"); return }
+        if (bName.isBlank()) { showFieldError(binding.tilBusinessName, "Business name is required"); return }
+        if (!shortcode.matches(Regex("[0-9]{5,10}"))) { showFieldError(binding.tilShortCode, "Enter a till or paybill number of 5 to 10 digits"); return }
+        if (!ValidationUtils.isValidEmail(email)) { showFieldError(binding.tilEmail, "Valid email is required"); return }
+        if (!ValidationUtils.isValidPhone(phone)) { showFieldError(binding.tilPhone, "Valid phone is required"); return }
+        if (!ValidationUtils.isValidPassword(password)) { showFieldError(binding.tilPassword, "Password must have at least 8 characters and at most 72 bytes"); return }
+        if (password != confirm) { showFieldError(binding.tilConfirmPassword, "Passwords do not match"); return }
 
         setLoading(true)
         val normalizedPhone = ValidationUtils.normalizePhone(phone)
@@ -178,8 +198,7 @@ class RegisterActivity : AppCompatActivity() {
             email = email,
             phone = normalizedPhone,
             password = password,
-            mcc = binding.dropdownMcc.text.toString().substringBefore(" ")
-                .takeIf { it.matches(Regex("[0-9]{4}")) } ?: if (isPaybill) "4900" else "5411"
+            mcc = businessCategories[binding.dropdownMcc.text.toString()] ?: if (isPaybill) "4900" else "5411"
         )
 
         ApiClient.getService().registerVendor(req).enqueue(object : Callback<VendorAuthResponse> {
@@ -188,8 +207,13 @@ class RegisterActivity : AppCompatActivity() {
                 if (response.isSuccessful && response.body() != null) {
                     val auth = response.body()!!
                     val session = ScanPayApplication.sessionManager
-                    session.saveAuthToken(auth.accessToken ?: "")
+                    val token = auth.accessToken
                     val v = auth.vendor
+                    if (token.isNullOrBlank() || v == null || v.id <= 0) {
+                        showStatus("Merchant response is incomplete. Please sign in or try again.")
+                        return
+                    }
+                    session.saveAuthToken(token)
                     session.saveUserSession(
                         id = v.id,
                         name = v.getDisplayName(),
@@ -206,14 +230,13 @@ class RegisterActivity : AppCompatActivity() {
                     startActivity(intent)
                     finish()
                 } else {
-                    val err = response.errorBody()?.string() ?: "Registration failed"
-                    Toast.makeText(this@RegisterActivity, "Error: $err", Toast.LENGTH_LONG).show()
+                    showStatus(registrationError(response))
                 }
             }
 
             override fun onFailure(call: Call<VendorAuthResponse>, t: Throwable) {
                 setLoading(false)
-                Toast.makeText(this@RegisterActivity, "Network error: ${t.message}", Toast.LENGTH_LONG).show()
+                showStatus("Cannot reach ScanPay. Check your connection and try again. If an account was created, use Login.")
             }
         })
     }
@@ -221,6 +244,33 @@ class RegisterActivity : AppCompatActivity() {
     private fun setLoading(loading: Boolean) {
         binding.progressBar.visibility = if (loading) View.VISIBLE else View.GONE
         binding.btnRegister.isEnabled = !loading
+        binding.btnRegister.text = if (loading) "Creating account..." else getString(R.string.register)
+        if (loading) {
+            binding.tvRegistrationStatus.text = "Creating your account. This may take a minute while the server starts."
+            binding.tvRegistrationStatus.visibility = View.VISIBLE
+        }
+    }
+
+    private fun showFieldError(field: TextInputLayout, message: String) {
+        field.error = message
+        field.editText?.let { input ->
+            input.requestFocus()
+            input.post { input.requestRectangleOnScreen(Rect(0, 0, input.width, input.height), false) }
+        }
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+    }
+
+    private fun showStatus(message: String) {
+        binding.tvRegistrationStatus.text = message
+        binding.tvRegistrationStatus.visibility = View.VISIBLE
+        Snackbar.make(binding.root, message, Snackbar.LENGTH_LONG).show()
+    }
+
+    private fun registrationError(response: Response<*>): String {
+        val raw = response.errorBody()?.string().orEmpty()
+        val serverMessage = runCatching { JSONObject(raw).optString("error") }.getOrNull()
+        return serverMessage?.takeIf { it.isNotBlank() }
+            ?: "Registration failed (HTTP ${response.code()}). Please try again."
     }
 }
 

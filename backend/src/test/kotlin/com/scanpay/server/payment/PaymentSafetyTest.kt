@@ -54,12 +54,19 @@ class PaymentSafetyTest {
             server.enqueue(MockResponse().setBody("""{"ResponseCode":"0","CheckoutRequestID":"ws_bill"}"""))
             val client = DarajaClient(OkHttpClient(), server.url("/").toString().trimEnd('/'), "key", "secret", "passkey", "https://callback.test")
             assertTrue(client.initiate("254712345678", 50.0, "123456", "TILL", "SALE").success)
-            assertTrue(client.initiate("254712345678", 1500.0, "888888", "PAYBILL", "ACC-9999").success)
-            server.takeRequest()
-            val till = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+            assertTrue(client.initiate("254112345678", 1500.0, "888888", "PAYBILL", "ACC-9999").success)
+            assertEquals("/oauth/v1/generate?grant_type=client_credentials", server.takeRequest().path)
+            val tillRequest = server.takeRequest()
+            assertEquals("POST", tillRequest.method)
+            assertEquals("/mpesa/stkpush/v1/processrequest", tillRequest.path)
+            val till = Json.parseToJsonElement(tillRequest.body.readUtf8()).jsonObject
             val bill = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
             assertEquals("CustomerBuyGoodsOnline", till.getValue("TransactionType").jsonPrimitive.content)
             assertEquals("CustomerPayBillOnline", bill.getValue("TransactionType").jsonPrimitive.content)
+            assertEquals("254712345678", till.getValue("PhoneNumber").jsonPrimitive.content)
+            assertEquals("254112345678", bill.getValue("PhoneNumber").jsonPrimitive.content)
+            assertEquals(bill.getValue("PhoneNumber"), bill.getValue("PartyA"))
+            assertEquals("https://callback.test", bill.getValue("CallBackURL").jsonPrimitive.content)
             assertEquals("ACC-9999", bill.getValue("AccountReference").jsonPrimitive.content)
             assertEquals(1500, bill.getValue("Amount").jsonPrimitive.int)
             assertEquals("888888", bill.getValue("BusinessShortCode").jsonPrimitive.content)
@@ -70,7 +77,23 @@ class PaymentSafetyTest {
             server.enqueue(MockResponse().setBody("""{"access_token":"test"}"""))
             server.enqueue(MockResponse().setResponseCode(400).setBody("""{"errorCode":"invalid"}"""))
             val client = DarajaClient(OkHttpClient(), server.url("/").toString().trimEnd('/'), "key", "secret", "passkey", "https://callback.test")
-            assertFalse(client.initiate("254712345678", 50.0, "123456", "TILL", "SALE").success)
+            val result = client.initiate("254712345678", 50.0, "123456", "TILL", "SALE")
+            assertFalse(result.success)
+            assertFalse(result.uncertain)
+        }
+    }
+
+    @Test fun incompleteAcceptanceAndProviderServerErrorRemainUncertain() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"access_token":"test"}"""))
+            server.enqueue(MockResponse().setBody("""{"ResponseCode":"0"}"""))
+            server.enqueue(MockResponse().setResponseCode(503).setBody("""{"errorCode":"unavailable"}"""))
+            val client = DarajaClient(OkHttpClient(), server.url("/").toString().trimEnd('/'), "key", "secret", "passkey", "https://callback.test")
+            repeat(2) {
+                val result = client.initiate("254712345678", 50.0, "123456", "TILL", "SALE")
+                assertFalse(result.success)
+                assertTrue(result.uncertain)
+            }
         }
     }
 }
